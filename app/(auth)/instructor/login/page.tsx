@@ -21,9 +21,9 @@ export default function LoginPage() {
   useEffect(() => {
     // Check if user just logged out - if so, redirect to homepage immediately
     if (typeof window !== 'undefined') {
-      const logoutInitiated = sessionStorage.getItem('logout_initiated');
+      const logoutInitiated = sessionStorage.getItem('instructor:logout_initiated');
       if (logoutInitiated === 'true') {
-        sessionStorage.removeItem('logout_initiated');
+        sessionStorage.removeItem('instructor:logout_initiated');
         // Immediately redirect to homepage without showing login page
         window.location.replace('/');
         return;
@@ -31,10 +31,10 @@ export default function LoginPage() {
       
       const urlParams = new URLSearchParams(window.location.search);
       if (urlParams.has('logout') || urlParams.has('session_expired')) {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-        localStorage.removeItem('sessionToken');
-        sessionStorage.removeItem('auth_session');
+        localStorage.removeItem('instructor:token');
+        localStorage.removeItem('instructor:user');
+        localStorage.removeItem('instructor:sessionToken');
+        sessionStorage.removeItem('instructor:auth_session');
       }
     }
   }, []);
@@ -153,7 +153,7 @@ export default function LoginPage() {
             </div>
 
             <div className="text-right">
-              <Link href="/forgot-password" className="text-sm font-semibold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent hover:from-blue-700 hover:to-purple-700 transition-all">
+              <Link href="/instructor/forgot-password" className="text-sm font-semibold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent hover:from-blue-700 hover:to-purple-700 transition-all">
                 Forgot Password?
               </Link>
             </div>
@@ -179,7 +179,7 @@ export default function LoginPage() {
 
           <p className="mt-6 text-center text-xs sm:text-sm text-gray-600">
             Don&apos;t have an account?{' '}
-            <Link href="/register" className="font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent hover:from-blue-700 hover:to-purple-700">
+            <Link href="/instructor/register" className="font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent hover:from-blue-700 hover:to-purple-700">
               Create new account
             </Link>
           </p>

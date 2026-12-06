@@ -66,13 +66,13 @@ export const userService = {
   logout: () => {
     if (typeof window !== 'undefined') {
       // Set logout flag FIRST before any clearing
-      sessionStorage.setItem('logout_initiated', 'true');
+      sessionStorage.setItem('instructor:logout_initiated', 'true');
       
       // Clear all authentication data
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
-      localStorage.removeItem('sessionToken');
-      sessionStorage.removeItem('auth_session');
+      localStorage.removeItem('instructor:token');
+      localStorage.removeItem('instructor:user');
+      localStorage.removeItem('instructor:sessionToken');
+      sessionStorage.removeItem('instructor:auth_session');
       
       // Clear any cached data
       if ('caches' in window) {

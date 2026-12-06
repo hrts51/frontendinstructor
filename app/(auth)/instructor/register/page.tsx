@@ -26,7 +26,7 @@ export default function RegisterPage() {
 
     try {
       await authService.register({ name, email, password, role: 'instructor', phone, location, qualifications, specialization });
-      router.push('/login');
+      router.push('/instructor/login');
     } catch (err: unknown) {
       const message = (err as { response?: { data?: { error?: string } } })?.response?.data?.error || 'Registration failed';
       setError(message);
@@ -225,7 +225,7 @@ export default function RegisterPage() {
 
       <p className="mt-4 text-center text-sm text-gray-600">
         Already have an account?{' '}
-        <Link href="/login" className="font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent hover:from-purple-700 hover:to-pink-700">
+        <Link href="/instructor/login" className="font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent hover:from-purple-700 hover:to-pink-700">
           Sign in
         </Link>
       </p>

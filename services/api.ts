@@ -21,8 +21,8 @@ api.interceptors.request.use(
       const isPublicEndpoint = publicEndpoints.some(endpoint => config.url?.includes(endpoint));
       
       if (!isPublicEndpoint) {
-        const token = localStorage.getItem('token');
-        const sessionToken = localStorage.getItem('sessionToken');
+        const token = localStorage.getItem('instructor:token');
+        const sessionToken = localStorage.getItem('instructor:sessionToken');
         
         if (token) {
           config.headers.Authorization = `Bearer ${token}`;
@@ -51,10 +51,10 @@ api.interceptors.response.use(
     // Handle 401 - Unauthorized (invalid/expired token)
     if (error.response?.status === 401) {
       if (typeof window !== 'undefined') {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-        localStorage.removeItem('sessionToken');
-        window.location.href = '/login';
+        localStorage.removeItem('instructor:token');
+        localStorage.removeItem('instructor:user');
+        localStorage.removeItem('instructor:sessionToken');
+        window.location.href = '/instructor/login';
       }
     }
     

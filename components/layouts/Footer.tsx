@@ -29,14 +29,14 @@ export default function Footer({ handleSmoothScroll }: FooterProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-16 mb-12">
           <div className="space-y-4">
             <Link href="/" className="inline-block">
-              <img src="/logo.jpg" alt="Playfit" className="h-8 w-auto" />
+              <img src="/instructor-assets/logo.jpg" alt="Playfit" className="h-8 w-auto" />
             </Link>
             <h3 className="text-base font-semibold text-white pt-2">Your Teaching Platform</h3>
             <p className="text-sm text-gray-400 leading-relaxed">
               Playfit brings teaching tools, student management, live classes, and more useful features into one powerful platform for instructors worldwide.
             </p>
             <div className="pt-2">
-              <Link href="/login" className="inline-flex items-center justify-center px-6 py-2.5 bg-white text-gray-900 text-sm font-medium rounded-lg hover:bg-gray-100 transition-colors">
+              <Link href="/instructor/login" className="inline-flex items-center justify-center px-6 py-2.5 bg-white text-gray-900 text-sm font-medium rounded-lg hover:bg-gray-100 transition-colors">
                 Instructor Login
               </Link>
             </div>

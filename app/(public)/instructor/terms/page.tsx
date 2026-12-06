@@ -14,7 +14,7 @@ export default function TermsOfServicePage() {
               <ArrowLeft className="w-5 h-5" />
               <span className="font-medium">Back to Home</span>
             </Link>
-            <img src="/logo.jpg" alt="PlayFit" className="h-10" />
+            <img src="/instructor-assets/logo.jpg" alt="PlayFit" className="h-10" />
           </div>
         </div>
       </header>

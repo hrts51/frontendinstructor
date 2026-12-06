@@ -14,23 +14,23 @@ export default function RoleGuard({
 
   useEffect(() => {
     // Check if logout was initiated - redirect to homepage instead of login
-    const logoutInitiated = sessionStorage.getItem('logout_initiated');
+    const logoutInitiated = sessionStorage.getItem('instructor:logout_initiated');
     if (logoutInitiated === 'true') {
-      sessionStorage.removeItem('logout_initiated');
-      localStorage.removeItem('user');
-      localStorage.removeItem('token');
-      localStorage.removeItem('sessionToken');
-      sessionStorage.removeItem('auth_session');
+      sessionStorage.removeItem('instructor:logout_initiated');
+      localStorage.removeItem('instructor:user');
+      localStorage.removeItem('instructor:token');
+      localStorage.removeItem('instructor:sessionToken');
+      sessionStorage.removeItem('instructor:auth_session');
       // Redirect to homepage, not login
       window.location.replace('/');
       return;
     }
     
-    const rawUser = localStorage.getItem('user');
-    const token = localStorage.getItem('token');
+    const rawUser = localStorage.getItem('instructor:user');
+    const token = localStorage.getItem('instructor:token');
 
     if (!rawUser || !token) {
-      router.replace('/login');
+      router.replace('/instructor/login');
       return;
     }
 
@@ -38,16 +38,16 @@ export default function RoleGuard({
       const user = JSON.parse(rawUser) as { role?: string };
       
       if (!user?.role || !allowedRoles.includes(user.role as 'admin' | 'instructor' | 'student')) {
-        localStorage.removeItem('user');
-        localStorage.removeItem('token');
-        localStorage.removeItem('sessionToken');
-        router.replace('/login');
+        localStorage.removeItem('instructor:user');
+        localStorage.removeItem('instructor:token');
+        localStorage.removeItem('instructor:sessionToken');
+        router.replace('/instructor/login');
       }
     } catch {
-      localStorage.removeItem('user');
-      localStorage.removeItem('token');
-      localStorage.removeItem('sessionToken');
-      router.replace('/login');
+      localStorage.removeItem('instructor:user');
+      localStorage.removeItem('instructor:token');
+      localStorage.removeItem('instructor:sessionToken');
+      router.replace('/instructor/login');
     }
   }, [allowedRoles, router]);
 

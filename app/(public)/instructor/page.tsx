@@ -59,9 +59,9 @@ export default function Home() {
       <header className="sticky top-0 z-50 bg-white backdrop-blur-xl border-b border-gray-100 safe-top shadow-sm">
         <div className="w-full px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
           <div className="flex justify-between items-center h-16 lg:h-20">
-            <Link href="/" className="flex items-center flex-shrink-0 transition-opacity hover:opacity-80">
+            <Link href="/instructor" className="flex items-center flex-shrink-0 transition-opacity hover:opacity-80">
               <img
-                src="/logo.jpg"
+                src="/instructor-assets/logo.jpg"
                 alt="Playfit"
                 className="h-12 sm:h-14 lg:h-16 w-auto object-contain"
               />
@@ -80,7 +80,7 @@ export default function Home() {
                 </a>
               ))}
               <Link 
-                href="/login" 
+                href="/instructor/login"
                 className="ml-3 px-6 py-2.5 bg-gradient-to-r from-purple-600 via-pink-600 to-orange-500 hover:from-purple-700 hover:via-pink-700 hover:to-orange-600 text-white text-[15px] font-semibold rounded-full transition-all hover:shadow-lg shadow-purple-500/20 duration-300"
               >
                 Login
@@ -112,7 +112,7 @@ export default function Home() {
                 </a>
               ))}
               <Link 
-                href="/login" 
+                href="/instructor/login"
                 onClick={() => setMobileMenuOpen(false)} 
                 className="block px-4 py-3 bg-gradient-to-r from-purple-600 via-pink-600 to-orange-500 text-white text-[15px] font-semibold rounded-xl text-center hover:from-purple-700 hover:via-pink-700 hover:to-orange-600 transition-all mt-2 shadow-lg shadow-purple-500/30"
               >
@@ -469,14 +469,14 @@ export default function Home() {
                 {
                   name: "Puja Agarwal",
                   role: "Co-Founder & Lead Educator",
-                  image: "/images/puja.jpg",
+                  image: "/instructor-assets/images/puja.jpg",
                   description: "Puja Agarwal is an experienced educator with over 15 years of teaching experience globally. She holds a Phonics Teacher's Degree with expertise in early reading and language development.",
                   color: "purple"
                 },
                 {
                   name: "Sonika Goel",
                   role: "Co-Founder & Marketing Lead",
-                  image: "/images/sonika.jpg",
+                  image: "/instructor-assets/images/sonika.jpg",
                   description: "Sonika Goel is a marketing professional with a postgraduate degree and over 10 years of industry experience. She also holds certifications in Public Speaking and a diploma in French.",
                   color: "blue"
                 }
@@ -765,8 +765,8 @@ export default function Home() {
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
             <div>
-              <Link href="/" className="inline-block mb-4">
-                <img src="/logo.jpg" alt="Playfit" className="h-12 w-auto object-contain" />
+              <Link href="/instructor" className="inline-block mb-4">
+                <img src="/instructor-assets/logo.jpg" alt="Playfit" className="h-12 w-auto object-contain" />
               </Link>
               <p className="text-sm text-gray-300 leading-relaxed mb-4">
                 Join our platform to teach, inspire, and earn. Share your expertise with students worldwide.
@@ -803,7 +803,7 @@ export default function Home() {
                   { text: "About Us", link: "#about" },
                   { text: "Contact", link: "#contact" },
                   { text: "Apply Now", link: "#apply-now" },
-                  { text: "Instructor Login", link: "/login" }
+                  { text: "Instructor Login", link: "/instructor/login" }
                 ].map((item, i) => (
                   <li key={i}>
                     <Link href={item.link} className="text-sm text-gray-300 hover:text-purple-400 transition-colors block">

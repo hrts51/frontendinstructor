@@ -27,13 +27,13 @@ export default function SecureFileViewer({
       try {
         setLoading(true);
         
-        const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
+        const API_BASE_URL = '/api';
         
         // Get viewing token
         const tokenResponse = await fetch(`${API_BASE_URL}/materials/${materialId}/token`, {
           method: 'POST',
           headers: {
-            'Authorization': `Bearer ${localStorage.getItem('token')}`,
+            'Authorization': `Bearer ${localStorage.getItem('instructor:token')}`,
             'Content-Type': 'application/json'
           }
         });
@@ -48,7 +48,7 @@ export default function SecureFileViewer({
         // Get secure URL
         const urlResponse = await fetch(`${API_BASE_URL}/materials/secure/${token}`, {
           headers: {
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
+            'Authorization': `Bearer ${localStorage.getItem('instructor:token')}`
           }
         });
 

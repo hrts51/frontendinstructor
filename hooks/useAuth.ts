@@ -14,30 +14,30 @@ export function useAuth() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const storedUser = localStorage.getItem('user');
+    const storedUser = localStorage.getItem('instructor:user');
     if (storedUser) {
       try {
         setUser(JSON.parse(storedUser));
       } catch {
-        localStorage.removeItem('user');
+        localStorage.removeItem('instructor:user');
       }
     }
     setLoading(false);
   }, []);
 
   const login = useCallback((userData: User, token: string, sessionToken?: string) => {
-    localStorage.setItem('token', token);
-    localStorage.setItem('user', JSON.stringify(userData));
+    localStorage.setItem('instructor:token', token);
+    localStorage.setItem('instructor:user', JSON.stringify(userData));
     if (sessionToken) {
-      localStorage.setItem('sessionToken', sessionToken);
+      localStorage.setItem('instructor:sessionToken', sessionToken);
     }
     setUser(userData);
   }, []);
 
   const logout = useCallback(() => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    localStorage.removeItem('sessionToken');
+    localStorage.removeItem('instructor:token');
+    localStorage.removeItem('instructor:user');
+    localStorage.removeItem('instructor:sessionToken');
     setUser(null);
   }, []);
 
@@ -45,7 +45,7 @@ export function useAuth() {
     const currentUser = user;
     if (currentUser) {
       const updatedUser = { ...currentUser, ...userData };
-      localStorage.setItem('user', JSON.stringify(updatedUser));
+      localStorage.setItem('instructor:user', JSON.stringify(updatedUser));
       setUser(updatedUser);
     }
   }, [user]);

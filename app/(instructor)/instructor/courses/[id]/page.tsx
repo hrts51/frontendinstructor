@@ -37,7 +37,7 @@ export default function InstructorCourseDetailPage({ params }: { params: Promise
   const [userId, setUserId] = useState<number | undefined>();
   
   useEffect(() => {
-    const token = localStorage.getItem('token');
+    const token = localStorage.getItem('instructor:token');
     if (token) {
       try {
         const payload = JSON.parse(atob(token.split('.')[1]));
@@ -182,7 +182,7 @@ export default function InstructorCourseDetailPage({ params }: { params: Promise
       // Use secure viewer for PDF/DOC/PPT files - OPEN IN NEW TAB
       if (isPdf || isDocument || isPresentation) {
         // Build URL with query parameters for the secure viewer page
-        const viewerUrl = `/secure-viewer?materialId=${material.id}&title=${encodeURIComponent(material.title)}&fileType=${encodeURIComponent(material.file_type)}&mimeType=${encodeURIComponent(material.mime_type || '')}`;
+        const viewerUrl = `/instructor/secure-viewer?materialId=${material.id}&title=${encodeURIComponent(material.title)}&fileType=${encodeURIComponent(material.file_type)}&mimeType=${encodeURIComponent(material.mime_type || '')}`;
         
         // Open in new tab
         window.open(viewerUrl, '_blank', 'noopener,noreferrer');

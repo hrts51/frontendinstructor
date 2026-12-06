@@ -34,11 +34,11 @@ export default function InstructorDashboardLayout({ children }: InstructorDashbo
   useEffect(() => {
     const fetchUser = async () => {
       // Check if token exists before fetching profile
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('instructor:token');
       if (!token) {
         console.warn('No authentication token found');
         setUserLoading(false);
-        router.push('/login');
+        router.push('/instructor/login');
         return;
       }
 
@@ -51,9 +51,9 @@ export default function InstructorDashboardLayout({ children }: InstructorDashbo
         // Handle authentication errors
         if (err.response?.status === 401 || err.response?.status === 404) {
           console.warn('Authentication failed, redirecting to login');
-          localStorage.removeItem('token');
-          localStorage.removeItem('user');
-          router.push('/login');
+          localStorage.removeItem('instructor:token');
+          localStorage.removeItem('instructor:user');
+          router.push('/instructor/login');
         }
       } finally {
         setUserLoading(false);
@@ -115,7 +115,7 @@ export default function InstructorDashboardLayout({ children }: InstructorDashbo
         <div className="relative border-b border-gray-200 lg:border-none flex items-center justify-center px-4 py-4 sm:py-5 lg:py-6 shrink-0 bg-gradient-to-r from-blue-600 to-purple-600 lg:bg-none">
           <div className="relative flex items-center justify-center shrink-0 transition-all duration-300 w-full h-12 sm:h-14 lg:h-16 xl:h-20">
             <img
-              src="/logo.jpg"
+              src="/instructor-assets/logo.jpg"
               alt="PlayFit"
               className="w-full h-full object-contain max-w-full max-h-full filter lg:filter-none brightness-0 invert lg:brightness-100 lg:invert-0"
             />
@@ -175,7 +175,7 @@ export default function InstructorDashboardLayout({ children }: InstructorDashbo
             <div className="relative rounded-2xl overflow-hidden shadow-lg group hover:shadow-xl transition-shadow">
               <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent group-hover:from-black/30 transition-colors"></div>
               <img
-                src="/images/navvbarbottomimage.png"
+                src="/instructor-assets/images/navvbarbottomimage.png"
                 alt="Instructor Success"
                 className="w-full h-auto object-contain"
               />

@@ -69,7 +69,7 @@ function ResetPasswordForm() {
               <p className="text-sm text-gray-700">Your password has been updated. You can now sign in with your new password.</p>
             </div>
             <Link 
-              href="/login" 
+              href="/instructor/login"
               className="inline-flex w-full py-3.5 rounded-xl bg-gradient-to-r from-green-500 via-emerald-500 to-cyan-500 text-white font-semibold text-sm hover:from-green-600 hover:via-emerald-600 hover:to-cyan-600 active:from-green-700 active:via-emerald-700 active:to-cyan-700 transition-all items-center justify-center gap-2 shadow-lg hover:shadow-xl hover:-translate-y-0.5"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
@@ -188,7 +188,7 @@ function ResetPasswordForm() {
         )}
 
       <p className="mt-6 text-center text-sm text-gray-600">
-        <Link href="/login" className="font-bold bg-gradient-to-r from-green-600 to-cyan-600 bg-clip-text text-transparent hover:from-green-700 hover:to-cyan-700">
+        <Link href="/instructor/login" className="font-bold bg-gradient-to-r from-green-600 to-cyan-600 bg-clip-text text-transparent hover:from-green-700 hover:to-cyan-700">
           Back to sign in
         </Link>
       </p>
