@@ -1,5 +1,7 @@
 'use client';
 
+import { useDataRefresh } from '@/hooks/useDataRefresh';
+
 import { useEffect, useState, use } from 'react';
 import { Calendar, BookOpen, User, Mail, Phone, GraduationCap, Video, Loader2, Clock, Plus, X, Minus, CheckCircle } from 'lucide-react';
 import { enrollmentService } from '@/services/enrollmentService';
@@ -34,9 +36,9 @@ export default function StudentDetailPage({ params }: { params: Promise<{ id: st
     fetchStudentDetails();
   }, [studentId]);
 
-  const fetchStudentDetails = async () => {
+  const fetchStudentDetails = async (background = false) => {
     try {
-      setLoading(true);
+      if (!background) setLoading(true);
       
       // Fetch student info from students list
       const studentsResponse = await enrollmentService.getInstructorStudents();
@@ -57,12 +59,15 @@ export default function StudentDetailPage({ params }: { params: Promise<{ id: st
       const coursesResponse = await enrollmentService.getStudentEnrolledCourses(studentId);
       setCourses(coursesResponse.courses || []);
     } catch (error) {
+      if (background) throw error;
       console.error('Error fetching student details:', error);
       setCourses([]);
     } finally {
-      setLoading(false);
+      if (!background) setLoading(false);
     }
   };
+
+  useDataRefresh('users enrollments courses learning', () => fetchStudentDetails(true));
 
   const handleUpdateProgress = async (enrollmentId: number, currentCompleted: number, increment: boolean, totalLessons: number) => {
     try {
@@ -157,7 +162,7 @@ export default function StudentDetailPage({ params }: { params: Promise<{ id: st
   };
 
   if (loading) {
-    return <PageLoading message="Loading student details..." />;
+    return <PageLoading />;
   }
 
   if (!student) {

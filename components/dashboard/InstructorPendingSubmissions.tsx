@@ -1,8 +1,11 @@
 'use client';
 
+import { useDataRefresh } from '@/hooks/useDataRefresh';
+
+import { SectionLoading } from '@/components/ui/LoadingSpinner';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ClipboardList, Clock, AlertCircle, Loader2, FileText, CheckSquare } from 'lucide-react';
+import { ClipboardList, Clock, AlertCircle, FileText, CheckSquare } from 'lucide-react';
 import Card, { CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 
@@ -21,40 +24,44 @@ export default function InstructorPendingSubmissions() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    const fetchSubmissions = async () => {
-      try {
-        setLoading(true);
-        // Note: This requires an API endpoint that returns all submissions for instructor
-        // For now, using mock data until the endpoint is available
-        // const response = await assignmentService.getAllInstructorSubmissions();
-        
-        // Mock data - replace with actual API call when available
-        const submissionsData: Submission[] = [];
-        
-        // Filter only pending/submitted assignments (not graded)
-        const pending = submissionsData.filter(
-          (sub: Submission) => sub.status === 'submitted' || sub.status === 'pending'
-        );
-        
-        // Get only the 3 most recent pending submissions
-        const recent = pending.slice(0, 3);
-        setSubmissions(recent);
+  const fetchSubmissions = async (background = false) => {
+    try {
+      if (!background) setLoading(true);
+      // Note: This requires an API endpoint that returns all submissions for instructor
+      // For now, using mock data until the endpoint is available
+      // const response = await assignmentService.getAllInstructorSubmissions();
+
+      // Mock data - replace with actual API call when available
+      const submissionsData: Submission[] = [];
+
+      // Filter only pending/submitted assignments (not graded)
+      const pending = submissionsData.filter(
+        (sub: Submission) => sub.status === 'submitted' || sub.status === 'pending'
+      );
+
+      // Get only the 3 most recent pending submissions
+      const recent = pending.slice(0, 3);
+      setSubmissions(recent);
+      setError('');
+    } catch (err: any) {
+      if (background) throw err;
+      console.error('Failed to fetch submissions:', err);
+
+      const status = err.response?.status;
+      if (!status || status >= 500) {
+        setError('Failed to load submissions');
+      } else {
         setError('');
-      } catch (err: any) {
-        console.error('Failed to fetch submissions:', err);
-        
-        const status = err.response?.status;
-        if (!status || status >= 500) {
-          setError('Failed to load submissions');
-        } else {
-          setError('');
-        }
-        setSubmissions([]);
-      } finally {
-        setLoading(false);
       }
-    };
+      setSubmissions([]);
+    } finally {
+      if (!background) setLoading(false);
+    }
+  };
+
+  useDataRefresh('learning courses enrollments', () => fetchSubmissions(true));
+
+  useEffect(() => {
 
     fetchSubmissions();
   }, []);
@@ -94,11 +101,7 @@ export default function InstructorPendingSubmissions() {
         <CardHeader>
           <CardTitle>Pending Submissions</CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="flex items-center justify-center py-8">
-            <Loader2 className="size-6 animate-spin text-[#1E88E5]" />
-          </div>
-        </CardContent>
+        <CardContent><SectionLoading /></CardContent>
       </Card>
     );
   }

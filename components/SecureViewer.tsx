@@ -1,7 +1,9 @@
 'use client';
 
+import { SectionLoading } from '@/components/ui/LoadingSpinner';
+
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { X, Loader2, RefreshCw, AlertCircle, Edit3, Trash2, Download } from 'lucide-react';
+import { X, RefreshCw, AlertCircle, Edit3, Trash2, Download } from 'lucide-react';
 import Button from './ui/Button';
 import { courseMaterialService } from '@/services/courseMaterialService';
 import dynamic from 'next/dynamic';
@@ -444,10 +446,7 @@ export default function SecureViewer({
 
         {loading && (
           <div className="absolute inset-0 flex items-center justify-center bg-[#1E293B]">
-            <div className="text-center">
-              <Loader2 className="size-8 animate-spin text-[#1E88E5] mx-auto mb-2" />
-              <p className="text-white text-sm">Loading material...</p>
-            </div>
+            <SectionLoading />
           </div>
         )}
 

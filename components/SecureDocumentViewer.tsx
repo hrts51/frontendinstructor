@@ -1,7 +1,9 @@
 'use client';
 
+import { SectionLoading } from '@/components/ui/LoadingSpinner';
+
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { X, Loader2, RefreshCw, AlertCircle, ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from 'lucide-react';
+import { X, RefreshCw, AlertCircle, ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from 'lucide-react';
 import Button from './ui/Button';
 import { courseMaterialService } from '@/services/courseMaterialService';
 
@@ -338,11 +340,7 @@ export default function SecureDocumentViewer({
       <div className="flex-1 relative overflow-hidden min-h-0">
         {loading && (
           <div className="absolute inset-0 flex items-center justify-center bg-gray-900 z-20">
-            <div className="text-center">
-              <Loader2 className="size-12 animate-spin text-blue-500 mx-auto mb-3" />
-              <p className="text-white text-sm">Loading document...</p>
-              <p className="text-gray-400 text-xs mt-2">Please wait while we prepare your secure view</p>
-            </div>
+            <SectionLoading />
           </div>
         )}
 

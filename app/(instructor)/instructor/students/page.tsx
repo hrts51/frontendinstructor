@@ -1,5 +1,8 @@
 'use client';
 
+import { useDataRefresh } from '@/hooks/useDataRefresh';
+
+import { PageLoading } from '@/components/ui/LoadingSpinner';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { enrollmentService } from '@/services/enrollmentService';
@@ -15,47 +18,24 @@ export default function InstructorStudentsPage() {
     fetchStudents();
   }, []);
 
-  const fetchStudents = async () => {
+  const fetchStudents = async (background = false) => {
     try {
-      setLoading(true);
+      if (!background) setLoading(true);
       const response = await enrollmentService.getInstructorStudents({});
       setStudents(response.students || []);
     } catch (error) {
+      if (background) throw error;
       console.error('Error fetching students:', error);
       setStudents([]);
     } finally {
-      setLoading(false);
+      if (!background) setLoading(false);
     }
   };
 
+  useDataRefresh('users enrollments courses learning', () => fetchStudents(true));
+
   if (loading) {
-    return (
-      <div className="p-3 sm:p-4 lg:p-6 xl:p-8 max-w-[1600px] mx-auto space-y-4 sm:space-y-6">
-        <div className="mb-6 sm:mb-8">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 mb-2">
-            <div className="p-2.5 sm:p-3 bg-gradient-to-br from-blue-500 to-purple-500 rounded-xl sm:rounded-2xl shadow-lg flex-shrink-0">
-              <Users className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <h1 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold bg-gradient-to-r from-gray-800 to-gray-600 bg-clip-text text-transparent leading-tight pb-1">
-                My Students
-              </h1>
-            </div>
-          </div>
-          <p className="text-xs sm:text-sm lg:text-base text-gray-600 ml-0 sm:ml-14 lg:ml-16">
-            View students enrolled in your courses
-          </p>
-        </div>
-        <div className="flex items-center justify-center py-12">
-          <div className="text-center">
-            <div className="relative inline-block mb-4 sm:mb-6">
-              <div className="animate-spin rounded-full h-12 w-12 sm:h-14 sm:w-14 border-b-2 border-primary mx-auto"></div>
-            </div>
-            <p className="text-sm sm:text-base text-gray-600">Loading students...</p>
-          </div>
-        </div>
-      </div>
-    );
+    return <PageLoading />;
   }
 
   return (

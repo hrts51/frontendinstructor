@@ -1,8 +1,10 @@
 'use client';
 
+import { InlineLoading } from '@/components/ui/LoadingSpinner';
+
 import { useState, useEffect, useRef } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { Search, X, Loader2, BookOpen, FileText, Video, Users, Folder, GraduationCap, Shapes, UserCheck } from 'lucide-react';
+import { Search, X, BookOpen, FileText, Video, Users, Folder, GraduationCap, Shapes, UserCheck } from 'lucide-react';
 import { searchService, SearchResponse } from '@/services/searchService';
 
 interface GlobalSearchProps {
@@ -104,7 +106,7 @@ export default function GlobalSearch({ initialQuery = '', className = '' }: Glob
         router.push(`/instructor/courses/${results?.results.sections.find(s => s.id === id)?.course_id}`);
         break;
       case 'live_class':
-        router.push(`/instructor/live-classes`);
+        router.push('/instructor/scheduled-classes');
         break;
       case 'user':
         router.push(`/instructor/students`);
@@ -254,7 +256,7 @@ export default function GlobalSearch({ initialQuery = '', className = '' }: Glob
         />
         {(query || isLoading) && (
           <div className="absolute right-3 top-1/2 transform -translate-y-1/2 flex items-center gap-2">
-            {isLoading && <Loader2 className="text-[#1E88E5] animate-spin" size={18} />}
+            {isLoading && <InlineLoading />}
             {query && !isLoading && (
               <button
                 onClick={handleClear}

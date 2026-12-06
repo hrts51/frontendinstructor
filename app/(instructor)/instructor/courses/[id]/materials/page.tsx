@@ -1,8 +1,11 @@
 'use client';
 
+import { useDataRefresh } from '@/hooks/useDataRefresh';
+
+import { PageLoading } from '@/components/ui/LoadingSpinner';
 import { useEffect, useState, use } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Loader2, BookOpen } from 'lucide-react';
+import { ArrowLeft, BookOpen } from 'lucide-react';
 import Card, { CardContent } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import CourseMaterialsManager from '@/components/course/CourseMaterialsManager';
@@ -17,31 +20,29 @@ export default function InstructorCourseMaterialsPage({ params }: { params: Prom
   const [course, setCourse] = useState<Course | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const fetchCourse = async (background = false) => {
+    try {
+      if (!background) setLoading(true);
+      const res = await courseService.getCourseById(courseId);
+      setCourse(res.course || null);
+    } catch (error) {
+      if (background) throw error;
+      console.error('Failed to fetch course:', error);
+      setCourse(null);
+    } finally {
+      if (!background) setLoading(false);
+    }
+  };
+
+  useDataRefresh('courses', () => fetchCourse(true));
+
   useEffect(() => {
-    const fetchCourse = async () => {
-      try {
-        setLoading(true);
-        const res = await courseService.getCourseById(courseId);
-        setCourse(res.course || null);
-      } catch (error) {
-        console.error('Failed to fetch course:', error);
-        setCourse(null);
-      } finally {
-        setLoading(false);
-      }
-    };
 
     fetchCourse();
   }, [courseId]);
 
   if (loading) {
-    return (
-      <div className="p-4 sm:p-6 lg:p-8">
-        <div className="flex items-center justify-center py-12">
-          <Loader2 className="size-8 animate-spin text-primary-500" />
-        </div>
-      </div>
-    );
+    return <PageLoading />;
   }
 
   if (!course) {

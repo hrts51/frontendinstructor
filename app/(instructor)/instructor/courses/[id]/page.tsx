@@ -1,15 +1,16 @@
 'use client';
 
-import { useEffect, useState, use, useCallback } from 'react';
+import { useDataRefresh } from '@/hooks/useDataRefresh';
+
+import { PageLoading, SectionLoading } from '@/components/ui/LoadingSpinner';
+import { useEffect, useState, use } from 'react';
 import Link from 'next/link';
-import { Loader2, Users, BookOpen, FileText, ExternalLink, ChevronDown, ChevronRight } from 'lucide-react';
+import { Users, BookOpen, FileText, ExternalLink, ChevronDown, ChevronRight } from 'lucide-react';
 import Card, { CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import { courseService } from '@/services/courseService';
 import { courseMaterialService, type CourseMaterial } from '@/services/courseMaterialService';
 import { enrollmentService } from '@/services/enrollmentService';
-import { useSocket } from '@/hooks/useSocket';
-import { socketService } from '@/services/socketService';
 import { getAvatarUrl } from '@/utils/avatarUtils';
 import type { Course } from '@/types';
 
@@ -33,115 +34,57 @@ export default function InstructorCourseDetailPage({ params }: { params: Promise
     }));
   };
 
-  // Get user ID from localStorage or auth context
-  const [userId, setUserId] = useState<number | undefined>();
-  
-  useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      try {
-        const payload = JSON.parse(atob(token.split('.')[1]));
-        setUserId(payload.userId);
-      } catch (error) {
-        console.error('Failed to parse token:', error);
-      }
-    }
-  }, []);
-
-  // Initialize Socket.IO connection
-  const { onCourseMaterialUploaded, offCourseMaterialUploaded } = useSocket(userId);
-
-  const fetchMaterials = useCallback(async () => {
+  const fetchMaterials = async (background = false) => {
+    if (!background) setMaterialsLoading(true);
     try {
-      setMaterialsLoading(true);
       const response = await courseMaterialService.getCourseMaterials(courseId);
       setMaterials(response.materials || []);
     } catch (error) {
       console.error('Failed to fetch course materials:', error);
-      setMaterials([]);
+      if (!background) setMaterials([]);
     } finally {
-      setMaterialsLoading(false);
+      if (!background) setMaterialsLoading(false);
     }
+  };
+
+  const fetchCourse = async (background = false) => {
+    if (!background) setLoading(true);
+    try {
+      const response = await courseService.getCourseById(courseId);
+      setCourse(response.course || null);
+    } catch (error) {
+      console.error('Failed to fetch course:', error);
+      if (!background) setCourse(null);
+    } finally {
+      if (!background) setLoading(false);
+    }
+  };
+
+  const fetchEnrollments = async (background = false) => {
+    if (!background) setEnrollmentsLoading(true);
+    try {
+      const response = await enrollmentService.getCourseEnrollments(courseId);
+      setEnrollments(response.enrollments || []);
+    } catch (error) {
+      console.error('Failed to fetch enrollments:', error);
+      if (!background) setEnrollments([]);
+    } finally {
+      if (!background) setEnrollmentsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void fetchCourse();
+    void fetchEnrollments();
+    void fetchMaterials();
   }, [courseId]);
 
-  useEffect(() => {
-    const fetchCourse = async () => {
-      try {
-        setLoading(true);
-        const response = await courseService.getCourseById(courseId);
-        setCourse(response.course || null);
-      } catch (error) {
-        console.error('Failed to fetch course:', error);
-        setCourse(null);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchCourse();
-  }, [courseId]);
-
-  useEffect(() => {
-    const fetchEnrollments = async () => {
-      try {
-        setEnrollmentsLoading(true);
-        const response = await enrollmentService.getCourseEnrollments(courseId);
-        setEnrollments(response.enrollments || []);
-      } catch (error) {
-        console.error('Failed to fetch enrollments:', error);
-        setEnrollments([]);
-      } finally {
-        setEnrollmentsLoading(false);
-      }
-    };
-    fetchEnrollments();
-  }, [courseId]);
-
-  useEffect(() => {
-    fetchMaterials();
-    
-    // Set up polling as fallback for real-time updates
-    const pollInterval = setInterval(() => {
-      // Only poll if socket is not connected
-      if (!socketService.isSocketConnected()) {
-        fetchMaterials();
-      }
-    }, 30000); // Poll every 30 seconds
-
-    return () => {
-      clearInterval(pollInterval);
-    };
-  }, [fetchMaterials]);
-
-  // Set up real-time material upload listener
-  useEffect(() => {
-    const handleMaterialUploaded = (data: any) => {
-      // Only update if it's for this course
-      if (data.courseId === courseId) {
-        console.log('New material uploaded:', data.material);
-        
-        // Add the new material to the list
-        setMaterials(prevMaterials => [data.material, ...prevMaterials]);
-      }
-    };
-
-    onCourseMaterialUploaded(handleMaterialUploaded);
-
-    return () => {
-      offCourseMaterialUploaded(handleMaterialUploaded);
-    };
-  }, [courseId, onCourseMaterialUploaded, offCourseMaterialUploaded]);
+  // Course settings on this page can be edited, so refresh the read-only panels independently.
+  useDataRefresh('materials', () => fetchMaterials(true));
+  useDataRefresh('enrollments users learning', () => fetchEnrollments(true));
 
   if (loading) {
-    return (
-      <div className="p-4 md:p-6 lg:p-8 max-w-7xl mx-auto">
-        <div className="flex items-center justify-center py-20">
-          <div className="text-center">
-            <Loader2 className="size-12 animate-spin text-blue-500 mx-auto mb-4" />
-            <p className="text-sm text-gray-500">Loading course details...</p>
-          </div>
-        </div>
-      </div>
-    );
+    return <PageLoading />;
   }
 
   if (!course) {
@@ -352,11 +295,7 @@ export default function InstructorCourseDetailPage({ params }: { params: Promise
             <CardTitle>Course Materials</CardTitle>
           </CardHeader>
           <CardContent className="px-6 pb-6">
-            {materialsLoading ? (
-              <div className="flex items-center justify-center py-12">
-                <Loader2 className="size-8 animate-spin text-blue-500" />
-              </div>
-            ) : materials.length === 0 ? (
+            {materialsLoading ? <SectionLoading /> : materials.length === 0 ? (
               <div className="text-center py-12">
                 <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-2xl p-8 inline-block mb-4">
                   <FileText className="size-16 text-blue-500 mx-auto" />
@@ -484,11 +423,7 @@ export default function InstructorCourseDetailPage({ params }: { params: Promise
             <CardTitle>Recent Enrollments</CardTitle>
           </CardHeader>
           <CardContent className="px-6 pb-6">
-            {enrollmentsLoading ? (
-              <div className="flex items-center justify-center py-12">
-                <Loader2 className="size-8 animate-spin text-blue-500" />
-              </div>
-            ) : enrollments.length === 0 ? (
+            {enrollmentsLoading ? <SectionLoading /> : enrollments.length === 0 ? (
               <div className="text-center py-12">
                 <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-2xl p-8 inline-block mb-4">
                   <Users className="size-16 text-blue-500 mx-auto" />

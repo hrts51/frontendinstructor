@@ -1,5 +1,11 @@
 'use client';
 
+import { useDataRefresh } from '@/hooks/useDataRefresh';
+
+import { SectionLoading } from '@/components/ui/LoadingSpinner';
+import { canJoinLiveClass, getLiveClassStatus, isLiveClassAvailable } from '@/lib/liveClassTiming';
+import { useLiveClassClock } from '@/hooks/useLiveClassClock';
+
 import { useState, useEffect } from 'react';
 import { Calendar, Clock, User, Video, ExternalLink } from 'lucide-react';
 import { liveClassService } from '@/services/liveClassService';
@@ -16,41 +22,40 @@ interface UpcomingClass {
 }
 
 export default function UpcomingLiveClasses() {
-  const [upcomingClasses, setUpcomingClasses] = useState<UpcomingClass[]>([]);
+  const [classes, setUpcomingClasses] = useState<UpcomingClass[]>([]);
+  const now = useLiveClassClock(classes);
   const [loading, setLoading] = useState(true);
+  const upcomingClasses = classes.filter((cls) => isLiveClassAvailable(cls, now)).slice(0, 5);
+
+  const fetchClasses = async (background = false) => {
+    try {
+      if (!background) setLoading(true);
+      const response = await liveClassService.getLiveClasses();
+      const upcoming = (response.liveClasses || [])
+        .sort((a: any, b: any) => new Date(a.scheduled_at).getTime() - new Date(b.scheduled_at).getTime())
+        .map((cls: any) => ({
+          id: cls.id,
+          title: cls.title,
+          course_name: cls.course_title || cls.course?.title || 'Unknown Course',
+          student_name: cls.student?.name || 'Unknown Student',
+          scheduled_at: cls.scheduled_at,
+          meet_link: cls.meet_link,
+          duration_minutes: cls.duration_minutes ?? 60,
+          status: cls.status
+        }));
+
+      setUpcomingClasses(upcoming);
+    } catch (error) {
+      if (background) throw error;
+      console.error('Error fetching upcoming classes:', error);
+    } finally {
+      if (!background) setLoading(false);
+    }
+  };
+
+  useDataRefresh('live-classes courses', () => fetchClasses(true));
 
   useEffect(() => {
-    const fetchClasses = async () => {
-      try {
-        setLoading(true);
-        const response = await liveClassService.getLiveClasses({ status: 'scheduled' });
-        
-        const now = new Date().getTime();
-        const upcoming = (response.liveClasses || [])
-          .filter((cls: any) => {
-            const classTime = new Date(cls.scheduled_at).getTime();
-            return classTime > now;
-          })
-          .sort((a: any, b: any) => new Date(a.scheduled_at).getTime() - new Date(b.scheduled_at).getTime())
-          .slice(0, 5)
-          .map((cls: any) => ({
-            id: cls.id,
-            title: cls.title,
-            course_name: cls.course?.title || 'Unknown Course',
-            student_name: cls.student?.name || 'Unknown Student',
-            scheduled_at: cls.scheduled_at,
-            meet_link: cls.meet_link,
-            duration_minutes: cls.duration_minutes || 60,
-            status: cls.status
-          }));
-
-        setUpcomingClasses(upcoming);
-      } catch (error) {
-        console.error('Error fetching upcoming classes:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
 
     fetchClasses();
   }, []);
@@ -90,21 +95,7 @@ export default function UpcomingLiveClasses() {
   };
 
   if (loading) {
-    return (
-      <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
-            <Video className="w-5 h-5 text-white" />
-          </div>
-          <h2 className="text-xl font-bold text-gray-900">Upcoming Live Classes</h2>
-        </div>
-        <div className="space-y-4">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="animate-pulse bg-gray-100 rounded-xl h-24"></div>
-          ))}
-        </div>
-      </div>
-    );
+    return <SectionLoading />;
   }
 
   if (upcomingClasses.length === 0) {
@@ -168,11 +159,13 @@ export default function UpcomingLiveClasses() {
 
               <div className="flex flex-col items-end gap-2">
                 <span className="text-xs font-medium text-purple-600 bg-purple-50 px-2 py-1 rounded-full">
-                  {getTimeUntil(cls.scheduled_at)}
+                  {getLiveClassStatus(cls, now) === 'live' ? 'Live Now' : getTimeUntil(cls.scheduled_at)}
                 </span>
-                {cls.meet_link && (
+                {canJoinLiveClass(cls, now) && (
                   <a
                     href={cls.meet_link}
+                    aria-label="Join live class"
+                    onClick={(event) => { if (!canJoinLiveClass(cls)) event.preventDefault(); }}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-blue-600 hover:text-blue-700 transition-colors"

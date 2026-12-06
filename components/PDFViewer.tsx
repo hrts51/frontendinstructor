@@ -1,5 +1,6 @@
 'use client';
 
+import { SectionLoading } from '@/components/ui/LoadingSpinner';
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from 'lucide-react';
 import Button from './ui/Button';
@@ -208,11 +209,7 @@ export default function PDFViewer({
   }, []);
 
   if (loading) {
-    return (
-      <div className="w-full h-full flex items-center justify-center bg-[#1E293B]">
-        <p className="text-white">Loading PDF...</p>
-      </div>
-    );
+    return <SectionLoading />;
   }
 
   return (

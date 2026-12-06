@@ -1,25 +1,25 @@
 'use client';
 
+import { canJoinLiveClass, getLiveClassStatus } from '@/lib/liveClassTiming';
+
 import { Calendar, Clock, Video, User, CheckCircle2, PlayCircle, XCircle, CalendarClock } from 'lucide-react';
 import { ScheduledClass } from '@/types';
 import Card, { CardContent } from './Card';
 
 interface ScheduledClassCardProps {
   scheduledClass: ScheduledClass;
+  now: number;
   onReschedule?: (scheduledClass: ScheduledClass) => void;
   onCancel?: (scheduledClass: ScheduledClass) => void;
 }
 
-export default function ScheduledClassCard({ scheduledClass, onReschedule, onCancel }: ScheduledClassCardProps) {
+export default function ScheduledClassCard({ scheduledClass, now, onReschedule, onCancel }: ScheduledClassCardProps) {
   const scheduledDate = new Date(scheduledClass.scheduled_at);
-  const now = new Date();
-  const classEndTime = new Date(scheduledDate.getTime() + scheduledClass.duration_minutes * 60000);
-  
-  // Determine class status
-  const isCancelled = scheduledClass.status === 'cancelled';
-  const isUpcoming = scheduledDate > now && scheduledClass.status === 'scheduled';
-  const isLive = scheduledDate <= now && now <= classEndTime && scheduledClass.status === 'scheduled';
-  const isCompleted = scheduledClass.status === 'completed' || (classEndTime < now && scheduledClass.status === 'scheduled');
+  const status = getLiveClassStatus(scheduledClass, now);
+  const isCancelled = status === 'cancelled';
+  const isUpcoming = status === 'upcoming';
+  const isLive = status === 'live';
+  const isCompleted = status === 'completed';
 
   // Status badge configuration
   const getStatusConfig = () => {
@@ -154,14 +154,17 @@ export default function ScheduledClassCard({ scheduledClass, onReschedule, onCan
             </div>
           </div>
 
-          {/* Meet Link Display Only */}
-          {scheduledClass.meet_link && (
-            <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs text-gray-500 bg-gray-50 px-2 sm:px-3 py-2 sm:py-2.5 rounded-lg flex-shrink-0">
-              <Video className="w-3 h-3 sm:w-3.5 sm:h-3.5 flex-shrink-0" />
-              <span className="truncate flex-1 min-w-0">
-                {scheduledClass.meet_link}
-              </span>
-            </div>
+          {canJoinLiveClass(scheduledClass, now) && (
+            <a
+              href={scheduledClass.meet_link}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(event) => { if (!canJoinLiveClass(scheduledClass)) event.preventDefault(); }}
+              className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
+            >
+              <Video className="size-4" />
+              {isLive ? 'Join Now' : 'Join Class'}
+            </a>
           )}
 
           {/* Actions */}

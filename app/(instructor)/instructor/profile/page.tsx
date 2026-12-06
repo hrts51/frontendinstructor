@@ -1,5 +1,6 @@
 'use client';
 
+import { PageLoading } from '@/components/ui/LoadingSpinner';
 import { useState, useEffect } from 'react';
 import {
   Mail, Phone, MapPin, Calendar,
@@ -153,17 +154,7 @@ export default function InstructorProfilePage() {
   };
 
   if (loading) {
-    return (
-      <div className="flex-1 flex items-center justify-center min-h-[calc(100vh-200px)] p-4">
-        <div className="text-center">
-          <div className="relative inline-block mb-4 sm:mb-6">
-            <Loader2 className="w-10 h-10 sm:w-12 sm:h-12 animate-spin text-[#1E88E5] mx-auto" />
-            <div className="w-10 h-10 sm:w-12 sm:h-12 absolute inset-0 rounded-full bg-[#E3F2FD] opacity-20 animate-pulse" />
-          </div>
-          <p className="text-sm sm:text-base text-[#78909C]">Loading profile...</p>
-        </div>
-      </div>
-    );
+    return <PageLoading />;
   }
 
   const displayName = user?.name || 'Instructor';

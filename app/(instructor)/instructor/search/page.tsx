@@ -1,9 +1,10 @@
 'use client';
 
+import { PageLoading } from '@/components/ui/LoadingSpinner';
 import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Search, BookOpen, FileText, ClipboardList, HelpCircle, FolderOpen, Loader2 } from 'lucide-react';
+import { Search, BookOpen, FileText, ClipboardList, HelpCircle, FolderOpen } from 'lucide-react';
 import Card, { CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import { searchService } from '@/services/searchService';
 import type { SearchResults } from '@/services/searchService';
@@ -42,11 +43,7 @@ function SearchResultsContent() {
 
   return (
     <div className="p-6 max-w-7xl mx-auto">
-      {loading && (
-        <div className="flex items-center justify-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        </div>
-      )}
+      {loading && <PageLoading />}
 
       {!loading && query && (
         <>
@@ -220,7 +217,7 @@ function SearchResultsContent() {
 
 export default function SearchPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<PageLoading />}>
       <SearchResultsContent />
     </Suspense>
   );

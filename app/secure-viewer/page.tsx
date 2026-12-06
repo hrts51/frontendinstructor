@@ -1,8 +1,9 @@
 'use client';
 
+import { PageLoading, SectionLoading } from '@/components/ui/LoadingSpinner';
 import { useEffect, useState, useCallback, useRef, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { Loader2, AlertCircle, ZoomIn, ZoomOut, Pen, Eraser, Undo, Redo, Trash2 } from 'lucide-react';
+import { AlertCircle, ZoomIn, ZoomOut, Pen, Eraser, Undo, Redo, Trash2 } from 'lucide-react';
 import { courseMaterialService } from '@/services/courseMaterialService';
 
 function SecureViewerContent() {
@@ -476,10 +477,7 @@ function SecureViewerContent() {
       <div className="flex-1 relative overflow-hidden min-h-0">
         {loading && (
           <div className="absolute inset-0 flex items-center justify-center bg-gray-900 z-20">
-            <div className="text-center">
-              <Loader2 className="w-12 h-12 animate-spin text-blue-500 mx-auto mb-3" />
-              <p className="text-white text-sm">Loading document...</p>
-            </div>
+            <SectionLoading />
           </div>
         )}
 
@@ -531,11 +529,7 @@ function SecureViewerContent() {
 
 export default function SecureViewerPage() {
   return (
-    <Suspense fallback={
-      <div className="fixed inset-0 bg-gray-900 flex items-center justify-center">
-        <Loader2 className="w-12 h-12 animate-spin text-blue-500" />
-      </div>
-    }>
+    <Suspense fallback={<PageLoading />}>
       <SecureViewerContent />
     </Suspense>
   );

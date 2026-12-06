@@ -1,3 +1,4 @@
+import { isLiveClassAvailable } from '@/lib/liveClassTiming';
 import api from './api';
 import { courseService } from './courseService';
 import { liveClassService } from './liveClassService';
@@ -139,16 +140,10 @@ export const dashboardService = {
   // Get upcoming classes
   getUpcomingClasses: async (): Promise<UpcomingClass[]> => {
     try {
-      const liveClasses = await liveClassService.getLiveClasses({ status: 'scheduled' });
-      
-      if (!liveClasses.liveClasses) return [];
-
-      const now = new Date().getTime();
-      const upcomingClasses = liveClasses.liveClasses
-        .filter((cls: any) => {
-          const classTime = new Date(cls.scheduled_at).getTime();
-          return classTime > now;
-        })
+      const liveClasses = await liveClassService.getLiveClasses();
+      const now = Date.now();
+      const upcomingClasses = (liveClasses.liveClasses || [])
+        .filter((cls: UpcomingClass) => isLiveClassAvailable(cls, now))
         .sort((a: any, b: any) => new Date(a.scheduled_at).getTime() - new Date(b.scheduled_at).getTime())
         .slice(0, 5) // Get next 5 upcoming classes
         .map((cls: any) => ({

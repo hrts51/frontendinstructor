@@ -1,7 +1,13 @@
 'use client';
 
+import { useDataRefresh } from '@/hooks/useDataRefresh';
+
+import { PageLoading } from '@/components/ui/LoadingSpinner';
+import { getLiveClassStatus } from '@/lib/liveClassTiming';
+import { useLiveClassClock } from '@/hooks/useLiveClassClock';
+
 import { useState, useEffect } from 'react';
-import { Calendar, Search, Loader2, CalendarX, AlertCircle, CheckCircle2, X } from 'lucide-react';
+import { Calendar, Search, CalendarX, AlertCircle, CheckCircle2, X } from 'lucide-react';
 import { scheduledClassService } from '@/services/scheduledClassService';
 import { ScheduledClass } from '@/types';
 import ScheduledClassCard from '@/components/ui/ScheduledClassCard';
@@ -11,7 +17,7 @@ import Input from '@/components/ui/Input';
 
 export default function ScheduledClassesPage() {
   const [classes, setClasses] = useState<ScheduledClass[]>([]);
-  const [filteredClasses, setFilteredClasses] = useState<ScheduledClass[]>([]);
+  const now = useLiveClassClock(classes);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   
@@ -53,114 +59,45 @@ export default function ScheduledClassesPage() {
   };
 
   // Fetch scheduled classes
-  const fetchScheduledClasses = async () => {
-    setLoading(true);
+  const fetchScheduledClasses = async (background = false) => {
+    if (!background) setLoading(true);
     setError(null);
     try {
       const data = await scheduledClassService.getScheduledClasses();
       setClasses(data);
-      setFilteredClasses(data);
     } catch (err: any) {
+      if (background) throw err;
       console.error('Error fetching scheduled classes:', err);
       setError(err.response?.data?.error || 'Failed to load scheduled classes');
     } finally {
-      setLoading(false);
+      if (!background) setLoading(false);
     }
   };
+
+  useDataRefresh('live-classes courses', () => fetchScheduledClasses(true));
 
   useEffect(() => {
     fetchScheduledClasses();
   }, []);
 
-  // Filter logic
-  useEffect(() => {
-    let filtered = [...classes];
-    const now = new Date();
+  const search = searchTerm.trim().toLowerCase();
+  const entries = classes.map((cls) => ({ cls, status: getLiveClassStatus(cls, now) }));
+  const filteredClasses = entries
+    .filter(({ cls, status }) =>
+      (statusFilter === 'all' || status === statusFilter) &&
+      (!search || cls.title.toLowerCase().includes(search) ||
+        cls.course_title?.toLowerCase().includes(search) ||
+        cls.description?.toLowerCase().includes(search))
+    )
+    .map(({ cls }) => cls)
+    .sort((a, b) => Date.parse(a.scheduled_at) - Date.parse(b.scheduled_at));
 
-    // Apply search filter
-    if (searchTerm.trim()) {
-      const search = searchTerm.toLowerCase();
-      filtered = filtered.filter(
-        (cls) =>
-          cls.title.toLowerCase().includes(search) ||
-          cls.course_title.toLowerCase().includes(search) ||
-          cls.description?.toLowerCase().includes(search)
-      );
-    }
-
-    // Apply status filter
-    if (statusFilter !== 'all') {
-      filtered = filtered.filter((cls) => {
-        const scheduledDate = new Date(cls.scheduled_at);
-        const classEndTime = new Date(scheduledDate.getTime() + cls.duration_minutes * 60000);
-        
-        if (statusFilter === 'upcoming') {
-          return scheduledDate > now && cls.status === 'scheduled';
-        }
-        if (statusFilter === 'live') {
-          return scheduledDate <= now && now <= classEndTime && cls.status === 'scheduled';
-        }
-        if (statusFilter === 'completed') {
-          return cls.status === 'completed' || (classEndTime < now && cls.status === 'scheduled');
-        }
-        if (statusFilter === 'cancelled') {
-          return cls.status === 'cancelled';
-        }
-        return true;
-      });
-    }
-
-    // Sort by scheduled date (upcoming first, then by date)
-    filtered.sort((a, b) => {
-      const dateA = new Date(a.scheduled_at);
-      const dateB = new Date(b.scheduled_at);
-      return dateA.getTime() - dateB.getTime();
-    });
-
-    setFilteredClasses(filtered);
-  }, [classes, searchTerm, statusFilter]);
-
-  // Get counts for each status
-  const getCounts = () => {
-    const now = new Date();
-    let upcoming = 0;
-    let live = 0;
-    let completed = 0;
-    let cancelled = 0;
-
-    classes.forEach((cls) => {
-      const scheduledDate = new Date(cls.scheduled_at);
-      const classEndTime = new Date(scheduledDate.getTime() + cls.duration_minutes * 60000);
-      
-      if (cls.status === 'cancelled') {
-        cancelled++;
-      } else if (scheduledDate > now && cls.status === 'scheduled') {
-        upcoming++;
-      } else if (scheduledDate <= now && now <= classEndTime && cls.status === 'scheduled') {
-        live++;
-      } else if (cls.status === 'completed' || (classEndTime < now && cls.status === 'scheduled')) {
-        completed++;
-      }
-    });
-
-    return { upcoming, live, completed, cancelled, total: classes.length };
-  };
-
-  const counts = getCounts();
+  const counts = { upcoming: 0, live: 0, completed: 0, cancelled: 0, total: classes.length };
+  for (const { status } of entries) counts[status]++;
 
   // Loading state
   if (loading) {
-    return (
-      <div className="min-h-[calc(100vh-200px)] flex items-center justify-center p-4 sm:p-6">
-        <div className="text-center">
-          <div className="relative inline-block mb-4 sm:mb-6">
-            <Loader2 className="w-12 h-12 sm:w-14 sm:h-14 animate-spin text-blue-600 mx-auto" />
-            <div className="w-12 h-12 sm:w-14 sm:h-14 absolute inset-0 rounded-full bg-blue-100 opacity-20 animate-pulse" />
-          </div>
-          <p className="text-sm sm:text-base text-gray-600 font-medium">Loading your scheduled classes...</p>
-        </div>
-      </div>
-    );
+    return <PageLoading />;
   }
 
   // Error state
@@ -173,7 +110,7 @@ export default function ScheduledClassesPage() {
           </div>
           <h3 className="text-lg sm:text-xl font-bold text-gray-800 mb-2">Failed to Load Classes</h3>
           <p className="text-sm sm:text-base text-gray-600 mb-4 sm:mb-6">{error}</p>
-          <Button variant="primary" onClick={fetchScheduledClasses} className="touch-manipulation">
+          <Button variant="primary" onClick={() => fetchScheduledClasses()} className="touch-manipulation">
             Try Again
           </Button>
         </div>
@@ -341,6 +278,7 @@ export default function ScheduledClassesPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
           {filteredClasses.map((scheduledClass) => (
             <ScheduledClassCard
+              now={now}
               key={scheduledClass.id}
               scheduledClass={scheduledClass}
               onReschedule={(cls) => setActiveAction({ action: 'reschedule', cls })}

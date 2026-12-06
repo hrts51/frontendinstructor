@@ -1,8 +1,11 @@
 'use client';
 
+import { useDataRefresh } from '@/hooks/useDataRefresh';
+
+import { SectionLoading } from '@/components/ui/LoadingSpinner';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { BookOpen, Users, Eye, Loader2, AlertCircle, TrendingUp } from 'lucide-react';
+import { BookOpen, Users, Eye, AlertCircle, TrendingUp } from 'lucide-react';
 import Card, { CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import { courseService } from '@/services/courseService';
@@ -21,33 +24,37 @@ export default function InstructorRecentCourses() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    const fetchCourses = async () => {
-      try {
-        setLoading(true);
-        const response = await courseService.getCourses();
-        const coursesData = Array.isArray(response) 
-          ? response 
-          : response?.data || response?.courses || [];
-        
-        // Get only the 3 most recent courses
-        const recent = coursesData.slice(0, 3);
-        setCourses(recent);
+  const fetchCourses = async (background = false) => {
+    try {
+      if (!background) setLoading(true);
+      const response = await courseService.getCourses();
+      const coursesData = Array.isArray(response)
+        ? response
+        : response?.data || response?.courses || [];
+
+      // Get only the 3 most recent courses
+      const recent = coursesData.slice(0, 3);
+      setCourses(recent);
+      setError('');
+    } catch (err: any) {
+      if (background) throw err;
+      console.error('Failed to fetch courses:', err);
+
+      const status = err.response?.status;
+      if (!status || status >= 500) {
+        setError('Failed to load courses');
+      } else {
         setError('');
-      } catch (err: any) {
-        console.error('Failed to fetch courses:', err);
-        
-        const status = err.response?.status;
-        if (!status || status >= 500) {
-          setError('Failed to load courses');
-        } else {
-          setError('');
-        }
-        setCourses([]);
-      } finally {
-        setLoading(false);
       }
-    };
+      setCourses([]);
+    } finally {
+      if (!background) setLoading(false);
+    }
+  };
+
+  useDataRefresh('courses enrollments', () => fetchCourses(true));
+
+  useEffect(() => {
 
     fetchCourses();
   }, []);
@@ -95,11 +102,7 @@ export default function InstructorRecentCourses() {
         <CardHeader>
           <CardTitle>Recent Courses</CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="flex items-center justify-center py-8">
-            <Loader2 className="size-6 animate-spin text-[#1E88E5]" />
-          </div>
-        </CardContent>
+        <CardContent><SectionLoading /></CardContent>
       </Card>
     );
   }
