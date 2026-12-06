@@ -47,7 +47,7 @@ export default function SecureViewer({
 
   // Get user info for watermark
   useEffect(() => {
-    const token = localStorage.getItem('instructor:token');
+    const token = localStorage.getItem('token');
     if (token) {
       try {
         const payload = JSON.parse(atob(token.split('.')[1]));

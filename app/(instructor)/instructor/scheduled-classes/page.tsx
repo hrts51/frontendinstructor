@@ -1,8 +1,5 @@
 'use client';
 
-import { useLiveClassClock } from '@/hooks/useLiveClassClock';
-import { getLiveClassPhase } from '@/utils/liveClassTiming';
-
 import { useState, useEffect } from 'react';
 import { Calendar, Search, Loader2, CalendarX, AlertCircle, CheckCircle2, X } from 'lucide-react';
 import { scheduledClassService } from '@/services/scheduledClassService';
@@ -13,8 +10,8 @@ import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 
 export default function ScheduledClassesPage() {
-  const now = useLiveClassClock();
   const [classes, setClasses] = useState<ScheduledClass[]>([]);
+  const [filteredClasses, setFilteredClasses] = useState<ScheduledClass[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   
@@ -62,6 +59,7 @@ export default function ScheduledClassesPage() {
     try {
       const data = await scheduledClassService.getScheduledClasses();
       setClasses(data);
+      setFilteredClasses(data);
     } catch (err: any) {
       console.error('Error fetching scheduled classes:', err);
       setError(err.response?.data?.error || 'Failed to load scheduled classes');
@@ -74,26 +72,81 @@ export default function ScheduledClassesPage() {
     fetchScheduledClasses();
   }, []);
 
-  const search = searchTerm.trim().toLowerCase();
-  const phases = classes.map((cls) => ({ cls, phase: getLiveClassPhase(cls, now) }));
-  const filteredClasses = phases
-    .filter(({ cls, phase }) =>
-      (statusFilter === 'all' || phase === statusFilter) &&
-      (!search ||
-        cls.title.toLowerCase().includes(search) ||
-        cls.course_title.toLowerCase().includes(search) ||
-        cls.description?.toLowerCase().includes(search))
-    )
-    .map(({ cls }) => cls)
-    .sort((a, b) => new Date(a.scheduled_at).getTime() - new Date(b.scheduled_at).getTime());
+  // Filter logic
+  useEffect(() => {
+    let filtered = [...classes];
+    const now = new Date();
 
-  const counts = {
-    upcoming: phases.filter(({ phase }) => phase === 'upcoming').length,
-    live: phases.filter(({ phase }) => phase === 'live').length,
-    completed: phases.filter(({ phase }) => phase === 'completed').length,
-    cancelled: phases.filter(({ phase }) => phase === 'cancelled').length,
-    total: classes.length,
+    // Apply search filter
+    if (searchTerm.trim()) {
+      const search = searchTerm.toLowerCase();
+      filtered = filtered.filter(
+        (cls) =>
+          cls.title.toLowerCase().includes(search) ||
+          cls.course_title.toLowerCase().includes(search) ||
+          cls.description?.toLowerCase().includes(search)
+      );
+    }
+
+    // Apply status filter
+    if (statusFilter !== 'all') {
+      filtered = filtered.filter((cls) => {
+        const scheduledDate = new Date(cls.scheduled_at);
+        const classEndTime = new Date(scheduledDate.getTime() + cls.duration_minutes * 60000);
+        
+        if (statusFilter === 'upcoming') {
+          return scheduledDate > now && cls.status === 'scheduled';
+        }
+        if (statusFilter === 'live') {
+          return scheduledDate <= now && now <= classEndTime && cls.status === 'scheduled';
+        }
+        if (statusFilter === 'completed') {
+          return cls.status === 'completed' || (classEndTime < now && cls.status === 'scheduled');
+        }
+        if (statusFilter === 'cancelled') {
+          return cls.status === 'cancelled';
+        }
+        return true;
+      });
+    }
+
+    // Sort by scheduled date (upcoming first, then by date)
+    filtered.sort((a, b) => {
+      const dateA = new Date(a.scheduled_at);
+      const dateB = new Date(b.scheduled_at);
+      return dateA.getTime() - dateB.getTime();
+    });
+
+    setFilteredClasses(filtered);
+  }, [classes, searchTerm, statusFilter]);
+
+  // Get counts for each status
+  const getCounts = () => {
+    const now = new Date();
+    let upcoming = 0;
+    let live = 0;
+    let completed = 0;
+    let cancelled = 0;
+
+    classes.forEach((cls) => {
+      const scheduledDate = new Date(cls.scheduled_at);
+      const classEndTime = new Date(scheduledDate.getTime() + cls.duration_minutes * 60000);
+      
+      if (cls.status === 'cancelled') {
+        cancelled++;
+      } else if (scheduledDate > now && cls.status === 'scheduled') {
+        upcoming++;
+      } else if (scheduledDate <= now && now <= classEndTime && cls.status === 'scheduled') {
+        live++;
+      } else if (cls.status === 'completed' || (classEndTime < now && cls.status === 'scheduled')) {
+        completed++;
+      }
+    });
+
+    return { upcoming, live, completed, cancelled, total: classes.length };
   };
+
+  const counts = getCounts();
 
   // Loading state
   if (loading) {
@@ -290,7 +343,6 @@ export default function ScheduledClassesPage() {
             <ScheduledClassCard
               key={scheduledClass.id}
               scheduledClass={scheduledClass}
-              now={now}
               onReschedule={(cls) => setActiveAction({ action: 'reschedule', cls })}
               onCancel={(cls) => setActiveAction({ action: 'cancel', cls })}
             />

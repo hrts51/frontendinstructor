@@ -8,10 +8,10 @@ export default function AuthGroupLayout({ children }: { children: React.ReactNod
 
   // Allow login/register/password pages to use their own layout
   if (
-    pathname === '/instructor/login' ||
-    pathname === '/instructor/register' ||
-    pathname === '/instructor/forgot-password' ||
-    pathname === '/instructor/reset-password'
+    pathname === '/login' ||
+    pathname === '/register' ||
+    pathname === '/forgot-password' ||
+    pathname === '/reset-password'
   ) {
     return <>{children}</>;
   }

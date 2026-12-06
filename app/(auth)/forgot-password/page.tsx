@@ -15,7 +15,6 @@ export default function ForgotPasswordPage() {
   const [step, setStep] = useState<Step>('email');
   const [email, setEmail] = useState('');
   const [otp, setOtp] = useState('');
-  const [resetToken, setResetToken] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -53,12 +52,11 @@ export default function ForgotPasswordPage() {
     setError('');
     setLoading(true);
     try {
-      const verification = await authService.verifyPasswordResetOTP({
+      await authService.verifyPasswordResetOTP({
         email,
         otp,
         expectedRole: 'instructor',
       });
-      setResetToken(verification.resetToken);
       setStep('password');
     } catch (err: unknown) {
       logTechnicalError('Instructor Verify OTP', err);
@@ -87,7 +85,6 @@ export default function ForgotPasswordPage() {
     try {
       await authService.resetPasswordWithOTP({
         email,
-        token: resetToken,
         password,
         expectedRole: 'instructor',
       });
@@ -236,7 +233,7 @@ export default function ForgotPasswordPage() {
 
             <p className="text-center text-xs xs:text-sm text-gray-600">
               Remember your password?{' '}
-              <Link href="/instructor/login" className="font-bold bg-gradient-to-r from-purple-600 to-violet-600 bg-clip-text text-transparent hover:from-purple-700 hover:to-violet-700">
+              <Link href="/login" className="font-bold bg-gradient-to-r from-purple-600 to-violet-600 bg-clip-text text-transparent hover:from-purple-700 hover:to-violet-700">
                 Sign in
               </Link>
             </p>
@@ -385,7 +382,7 @@ export default function ForgotPasswordPage() {
               </p>
             </div>
             <button
-              onClick={() => router.push('/instructor/login')}
+              onClick={() => router.push('/login')}
               className="inline-flex w-full py-2.5 xs:py-3 sm:py-3.5 rounded-xl bg-gradient-to-r from-purple-500 via-violet-500 to-purple-500 text-white font-semibold text-xs xs:text-sm hover:from-purple-600 hover:via-violet-600 hover:to-purple-600 transition-all items-center justify-center gap-2 shadow-lg hover:shadow-xl hover:-translate-y-0.5 touch-target active:scale-95"
             >
               <svg width="16" height="16" className="xs:w-[18px] xs:h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>

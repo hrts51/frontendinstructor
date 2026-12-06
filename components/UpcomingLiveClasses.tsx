@@ -1,8 +1,5 @@
 'use client';
 
-import { useLiveClassClock } from '@/hooks/useLiveClassClock';
-import { canJoinLiveClass, getLiveClassPhase } from '@/utils/liveClassTiming';
-
 import { useState, useEffect } from 'react';
 import { Calendar, Clock, User, Video, ExternalLink } from 'lucide-react';
 import { liveClassService } from '@/services/liveClassService';
@@ -19,7 +16,6 @@ interface UpcomingClass {
 }
 
 export default function UpcomingLiveClasses() {
-  const now = useLiveClassClock();
   const [upcomingClasses, setUpcomingClasses] = useState<UpcomingClass[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -27,10 +23,16 @@ export default function UpcomingLiveClasses() {
     const fetchClasses = async () => {
       try {
         setLoading(true);
-        const response = await liveClassService.getLiveClasses();
+        const response = await liveClassService.getLiveClasses({ status: 'scheduled' });
         
+        const now = new Date().getTime();
         const upcoming = (response.liveClasses || [])
+          .filter((cls: any) => {
+            const classTime = new Date(cls.scheduled_at).getTime();
+            return classTime > now;
+          })
           .sort((a: any, b: any) => new Date(a.scheduled_at).getTime() - new Date(b.scheduled_at).getTime())
+          .slice(0, 5)
           .map((cls: any) => ({
             id: cls.id,
             title: cls.title,
@@ -38,7 +40,7 @@ export default function UpcomingLiveClasses() {
             student_name: cls.student?.name || 'Unknown Student',
             scheduled_at: cls.scheduled_at,
             meet_link: cls.meet_link,
-            duration_minutes: cls.duration_minutes,
+            duration_minutes: cls.duration_minutes || 60,
             status: cls.status
           }));
 
@@ -105,12 +107,7 @@ export default function UpcomingLiveClasses() {
     );
   }
 
-  const visibleClasses = upcomingClasses.filter((cls) => {
-    const phase = getLiveClassPhase(cls, now);
-    return phase === 'upcoming' || phase === 'live';
-  }).slice(0, 5);
-
-  if (visibleClasses.length === 0) {
+  if (upcomingClasses.length === 0) {
     return (
       <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
         <div className="flex items-center gap-3 mb-6">
@@ -139,7 +136,7 @@ export default function UpcomingLiveClasses() {
       </div>
 
       <div className="space-y-4">
-        {visibleClasses.map((cls) => (
+        {upcomingClasses.map((cls) => (
           <div
             key={cls.id}
             className="group bg-gradient-to-br from-gray-50 to-white border border-gray-200 rounded-xl p-4 hover:shadow-md hover:border-purple-200 transition-all duration-300"
@@ -171,20 +168,16 @@ export default function UpcomingLiveClasses() {
 
               <div className="flex flex-col items-end gap-2">
                 <span className="text-xs font-medium text-purple-600 bg-purple-50 px-2 py-1 rounded-full">
-                  {getLiveClassPhase(cls, now) === 'live' ? 'Live Now' : getTimeUntil(cls.scheduled_at)}
+                  {getTimeUntil(cls.scheduled_at)}
                 </span>
-                {canJoinLiveClass(cls, now) && (
+                {cls.meet_link && (
                   <a
                     href={cls.meet_link}
-                    onClick={(event) => {
-                      if (!canJoinLiveClass(cls)) event.preventDefault();
-                    }}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-blue-600 hover:text-blue-700 transition-colors"
                   >
-                    <ExternalLink className="w-4 h-4 inline mr-1" />
-                    Join Class
+                    <ExternalLink className="w-5 h-5" />
                   </a>
                 )}
               </div>

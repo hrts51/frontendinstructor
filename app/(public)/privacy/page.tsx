@@ -14,7 +14,7 @@ export default function PrivacyPolicyPage() {
               <ArrowLeft className="w-5 h-5" />
               <span className="font-medium">Back to Home</span>
             </Link>
-            <img src="/instructor-assets/logo.jpg" alt="PlayFit" className="h-10" />
+            <img src="/logo.jpg" alt="PlayFit" className="h-10" />
           </div>
         </div>
       </header>
@@ -456,7 +456,7 @@ export default function PrivacyPolicyPage() {
             <Link href="/" className="hover:text-blue-600 transition-colors">
               Home
             </Link>
-            <Link href="/instructor/terms" className="hover:text-blue-600 transition-colors">
+            <Link href="/terms" className="hover:text-blue-600 transition-colors">
               Terms of Service
             </Link>
             <Link href="/cookies" className="hover:text-blue-600 transition-colors">

@@ -24,11 +24,11 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: '/instructor-assets/logo.jpg', sizes: '1254x1254', type: 'image/jpeg' },
-      { url: '/instructor-assets/logo.jpg', sizes: '1254x1254', type: 'image/jpeg' }
+      { url: '/logo.jpg', sizes: '1254x1254', type: 'image/jpeg' },
+      { url: '/logo.jpg', sizes: '1254x1254', type: 'image/jpeg' }
     ],
-    shortcut: '/instructor-assets/logo.jpg',
-    apple: '/instructor-assets/logo.jpg',
+    shortcut: '/logo.jpg',
+    apple: '/logo.jpg',
   },
 };
 

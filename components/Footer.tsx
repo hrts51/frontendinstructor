@@ -36,7 +36,7 @@ export default function Footer() {
           <div className="mb-10">
             <div className="mb-4">
               <img
-                src="/instructor-assets/logo.jpg"
+                src="/logo.jpg"
                 alt="PlayFit"
                 className="h-10 sm:h-12 w-auto object-contain"
               />
@@ -84,7 +84,7 @@ export default function Footer() {
                   </a>
                 </li>
                 <li>
-                  <Link href="/instructor/login" className="text-gray-400 hover:text-white transition-colors text-sm flex items-center gap-2 group">
+                  <Link href="/login" className="text-gray-400 hover:text-white transition-colors text-sm flex items-center gap-2 group">
                     <span className="w-1.5 h-1.5 rounded-full bg-purple-500 group-hover:bg-pink-500 transition-colors"></span>
                     Student Login
                   </Link>

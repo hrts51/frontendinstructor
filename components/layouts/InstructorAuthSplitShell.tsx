@@ -13,7 +13,7 @@ export default function InstructorAuthSplitShell({ leftTitle, leftSubtitle, cent
       {/* Mobile-only branding */}
       <div className="md:hidden bg-primary-500 px-6 py-6 text-center flex-shrink-0">
         <img
-          src="/instructor-assets/logo.jpg"
+          src="/logo.jpg"
           alt="PlayFit"
           className="h-10 w-auto mx-auto mb-2"
         />
@@ -25,7 +25,7 @@ export default function InstructorAuthSplitShell({ leftTitle, leftSubtitle, cent
         {/* Background Image */}
         <div className="absolute inset-0 w-full h-full overflow-hidden">
           <img 
-            src="/instructor-assets/images/logininstructureimage.png"
+            src="/images/logininstructureimage.png" 
             alt="Instructor Dashboard" 
             className="w-full h-full object-cover object-center"
           />
