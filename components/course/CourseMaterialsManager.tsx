@@ -198,8 +198,8 @@ export default function CourseMaterialsManager({
                                 <ChevronRight className="h-5 w-5 text-blue-600 flex-shrink-0" />
                               )}
                               <Folder className="h-5 w-5 text-blue-600 flex-shrink-0" />
-                              <div className="flex-1 text-left">
-                                <h4 className="font-semibold text-blue-900">{folderPath}</h4>
+                              <div className="flex-1 min-w-0 text-left">
+                                <h4 className="font-semibold text-blue-900 truncate">{folderPath}</h4>
                                 <p className="text-xs text-blue-600 mt-0.5">
                                   {fileCount} file{fileCount !== 1 ? 's' : ''}
                                 </p>
@@ -215,20 +215,20 @@ export default function CourseMaterialsManager({
                                   key={material.id}
                                   className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors"
                                 >
-                                  <div className="flex items-start justify-between">
-                                    <div className="flex items-start space-x-3 flex-1">
+                                  <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                                    <div className="flex items-start gap-3 flex-1 min-w-0">
                                       {getFileIcon(material.file_type, material.mime_type)}
                                       <div className="flex-1 min-w-0">
                                         <h4 className="font-medium text-gray-900 truncate">
                                           {material.title}
                                         </h4>
                                         {material.description && (
-                                          <p className="text-sm text-gray-600 mt-1">
+                                          <p className="text-sm text-gray-600 mt-1 break-words">
                                             {material.description}
                                           </p>
                                         )}
-                                        <div className="flex items-center space-x-4 mt-2 text-xs text-gray-500">
-                                          <span>{material.file_name}</span>
+                                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-gray-500">
+                                          <span className="truncate max-w-full">{material.file_name}</span>
                                           <span>{formatFileSize(material.file_size)}</span>
                                           <div className="flex items-center space-x-1">
                                             <User className="h-3 w-3" />
@@ -238,7 +238,7 @@ export default function CourseMaterialsManager({
                                         </div>
                                       </div>
                                     </div>
-                                    <div className="flex items-center space-x-2 ml-4">
+                                    <div className="flex items-center gap-2 shrink-0 sm:ml-4">
                                       <Button
                                         onClick={() => setViewingMaterial(material)}
                                         size="sm"

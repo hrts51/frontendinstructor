@@ -241,18 +241,20 @@ export default function GlobalSearch({ initialQuery = '', className = '' }: Glob
   return (
     <div ref={searchRef} className={`relative ${className}`}>
       <div className="relative">
-        <Search className="absolute left-3 sm:left-3.5 top-1/2 transform -translate-y-1/2 text-[#94A3B8] size-4 sm:size-[18px]" />
+        <Search className="absolute z-10 pointer-events-none left-3 sm:left-3.5 top-1/2 transform -translate-y-1/2 text-[#94A3B8] size-4 sm:size-[18px]" />
         <input
           ref={inputRef}
           type="text"
           value={query}
+          placeholder={getPlaceholder()}
+          aria-label="Search"
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => {
             if (query.trim() && results) {
               setIsOpen(true);
             }
           }}
-          className="w-full pl-9 sm:pl-10 pr-10 sm:pr-12 py-1 sm:py-1.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-[#1E88E5] focus:border-transparent"
+          className="w-full text-ellipsis pl-9 sm:pl-10 pr-10 sm:pr-12 py-1 sm:py-1.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-[#1E88E5] focus:border-transparent"
         />
         {(query || isLoading) && (
           <div className="absolute right-3 top-1/2 transform -translate-y-1/2 flex items-center gap-2">

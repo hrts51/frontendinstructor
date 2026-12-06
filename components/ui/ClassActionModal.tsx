@@ -91,7 +91,7 @@ export default function ClassActionModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="class-action-title"
-        className="w-full max-w-md rounded-2xl bg-white shadow-2xl"
+        className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3 border-b border-gray-100 p-5">

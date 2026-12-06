@@ -262,40 +262,44 @@
   .xs\:grid { display: grid; }
 }
 
-/* Touch target optimization for mobile */
-@media (max-width: 640px) {
-  button, a, [role="button"], input[type="submit"], input[type="button"] {
-    min-height: 44px;
-    min-width: 44px;
+/* Touch targets & mobile defaults.
+   Kept in @layer base so explicit Tailwind utilities (h-*, w-*, p-*, min-h-*) always win:
+   unlayered rules here used to override every utility class on phones/tablets. */
+@layer base {
+  @media (max-width: 640px) {
+    button, [role="button"], input[type="submit"], input[type="button"] {
+      min-height: 44px;
+    }
   }
-  
+  @media (min-width: 641px) and (max-width: 1024px) {
+    button, [role="button"] {
+      min-height: 40px;
+    }
+  }
+  img, video {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
   /* Prevent text size adjustment on iOS */
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
-  
+
   /* Improve tap highlight */
   * {
     -webkit-tap-highlight-color: rgba(139, 92, 246, 0.1);
   }
-  
-  /* Better form inputs on mobile */
-  input, select, textarea {
-    font-size: 16px; /* Prevents iOS zoom on focus */
+
+  /* 16px form text prevents iOS Safari from zooming in on focus */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea {
+    font-size: 16px;
   }
-  
-  /* Ensure proper spacing on mobile */
+
   body {
     overflow-x: hidden;
-  }
-  
-  /* Smoother animations on mobile */
-  * {
-    -webkit-transform: translateZ(0);
-    transform: translateZ(0);
-    -webkit-backface-visibility: hidden;
-    backface-visibility: hidden;
   }
 
   /* Prevent card content overflow */
@@ -306,23 +310,8 @@
     overflow-wrap: break-word;
   }
 
-  /* Better truncation on mobile */
   .truncate {
     min-width: 0;
-  }
-}
-
-/* Responsive improvements for tablets */
-@media (min-width: 641px) and (max-width: 1024px) {
-  /* Optimize touch targets for tablets */
-  button, a, [role="button"] {
-    min-height: 40px;
-  }
-
-  /* Prevent layout shifts */
-  img {
-    max-width: 100%;
-    height: auto;
   }
 }
 
@@ -413,11 +402,6 @@
   section {
     overflow-x: clip;
   }
-
-  /* Better card layouts on large screens */
-  .grid {
-    gap: clamp(1rem, 2vw, 2rem);
-  }
 }
 
 /* Extra small devices optimization */
@@ -430,16 +414,7 @@
     padding-left: 0.75rem;
     padding-right: 0.75rem;
   }
-  
-  h1 {
-    font-size: 1.75rem !important;
-    line-height: 2rem !important;
-  }
-  
-  h2 {
-    font-size: 1.5rem !important;
-    line-height: 1.75rem !important;
-  }
+
 }
 
 /* Responsive text utilities */
@@ -579,6 +554,7 @@ body {
   background-clip: text;
   padding-bottom: 0.125rem !important; /* 2px - Critical for g, y, p, q, j */
   display: inline-block;
+  max-width: 100%; /* never wider than its container, so truncate/line-clamp still work */
   line-height: 1.2 !important; /* Ensures proper spacing */
 }
 
@@ -603,6 +579,7 @@ h6 .bg-clip-text {
   padding-bottom: 0.25rem !important; /* 4px for larger text */
   line-height: 1.2 !important;
   display: inline-block !important;
+  max-width: 100%;
 }
 
 /* Premium Button Styles */

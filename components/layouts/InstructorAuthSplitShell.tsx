@@ -83,7 +83,7 @@ export default function InstructorAuthSplitShell({ leftTitle, leftSubtitle, cent
       </div>
 
       {/* Right side - Form */}
-      <div className={`w-full md:w-[45%] flex flex-col items-center px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 overflow-y-auto bg-white ${centered ? 'justify-center py-8' : 'justify-start pt-8 sm:pt-12 md:pt-16 pb-8'}`}>
+      <div className={`w-full md:w-[45%] flex flex-col items-center px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 overflow-y-auto overflow-x-hidden bg-white ${centered ? 'justify-center py-8' : 'justify-start pt-8 sm:pt-12 md:pt-16 pb-8'}`}>
         <div className="w-full max-w-md">{children}</div>
       </div>
     </div>

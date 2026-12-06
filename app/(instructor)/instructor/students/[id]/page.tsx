@@ -194,14 +194,14 @@ export default function StudentDetailPage({ params }: { params: Promise<{ id: st
                 {student.student_name.charAt(0).toUpperCase()}
               </div>
             )}
-            <div className="flex-1">
-              <h1 className="text-2xl sm:text-3xl font-bold text-white mb-1">
+            <div className="flex-1 min-w-0">
+              <h1 className="text-2xl sm:text-3xl font-bold text-white mb-1 break-words">
                 {student.student_name}
               </h1>
               <div className="flex flex-wrap gap-4 mt-2 text-white/90">
-                <div className="flex items-center gap-2">
-                  <Mail className="w-4 h-4" />
-                  <span className="text-sm">{student.student_email}</span>
+                <div className="flex items-center gap-2 min-w-0 max-w-full">
+                  <Mail className="w-4 h-4 shrink-0" />
+                  <span className="text-sm break-all">{student.student_email}</span>
                 </div>
                 {student.student_phone && (
                   <div className="flex items-center gap-2">
